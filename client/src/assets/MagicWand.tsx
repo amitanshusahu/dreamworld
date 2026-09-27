@@ -1,7 +1,11 @@
-export default function MagicWand() {
+export default function MagicWand({
+  className = 'w-50',
+}: {
+  className?: string
+}) {
   return (
     <div>
-      <svg width="462" height="561" viewBox="0 0 462 561" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg className={className} viewBox="0 0 462 561" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g id="magic-wand">
           <g id="magic">
             <path id="magic-lines" d="M92.5 248.092C88.3333 238.592 85.2 216.492 106 204.092" stroke="#81C9E9" stroke-width="6" stroke-linecap="round" />
