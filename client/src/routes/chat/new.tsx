@@ -49,6 +49,7 @@ function RouteComponent() {
         <div className='pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_40%,transparent_0%,rgba(0,0,0,0.5)_100%)]' />
 
         <div className='relative z-10 flex min-h-screen flex-col items-center px-6 sm:px-12'>
+          {/* // show credits here */}
           <div className='flex w-full justify-end pt-6'>
             <button>credits</button>
           </div>
