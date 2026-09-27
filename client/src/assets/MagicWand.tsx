@@ -28,7 +28,7 @@ export default function MagicWand({
   return (
     <motion.div
       ref={scope}
-      animate={{ y: [0, -28, 0] }}
+      animate={{ y: [0, -floatHeight, 0] }}
       transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
     >
       <svg className={className} viewBox="0 0 630 751" fill="none" xmlns="http://www.w3.org/2000/svg">
