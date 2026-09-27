@@ -16,6 +16,7 @@ import { BallCollider, ConeCollider, CuboidCollider, RigidBody } from '@react-th
 import { type GLTF, SkeletonUtils } from 'three-stdlib'
 
 import type { SpawnZone } from '../../World/worldTypes'
+import { getAssetUrl } from '../../../pathRegistry'
 
 type ActionName = 'Scene'
 
@@ -60,8 +61,8 @@ type ColliderSpec =
   | { shape: 'ball'; args: [number]; position: Vec3; rotation: Vec3 }
   | { shape: 'cone'; args: [number, number]; position: Vec3; rotation: Vec3 }
 
-const MODEL_URL = '/models/ignore/map/the_last_stronghold_animated_floating.glb'
-const COLLIDER_URL = '/models/ignore/map/the_last_stronghold_animated_floating_collider.glb'
+const MODEL_URL = getAssetUrl('stronghold')
+const COLLIDER_URL = getAssetUrl('stronghold_collider')
 
 /**
  * Spawn zones: the standable tops of the collider floors (COL_FLOOR_*), read

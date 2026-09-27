@@ -22,7 +22,7 @@ const MODEL_PATH = `${BASE_URL}/models`
 export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   // creatures
   animated_bird_pigeon: { kind: 'path', path: getAssetUrl('animated_bird_pigeon') },
-  'animated-haunted-zombie': { kind: 'path', path: getAssetUrl('animated-haunted-zombie') },
+  animated_haunted_zombie: { kind: 'path', path: getAssetUrl('animated-haunted-zombie') },
   horse: { kind: 'path', path: getAssetUrl('horse') },
   deer: { kind: 'path', path: getAssetUrl('deer') },
   forest_guardian: { kind: 'path', path: getAssetUrl('forest_guardian') },
@@ -35,21 +35,14 @@ export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
 
 
   // fantasy
-  blue_scrub_bush: { kind: 'path', path: `${MODEL_PATH}/fantacy/blue_scrub_bush.glb` },
-  glowing_mushroom: { kind: 'path', path: `${MODEL_PATH}/fantacy/glowing_mushroom.glb` },
+  blue_scrub_bush: { kind: 'path', path: getAssetUrl('blue_scrub_bush') },
+  glowing_big_mushroom: { kind: 'path', path: getAssetUrl('glowing-big-mushroom') },
 
 
   // maps
-  backrooms_vr: { kind: 'path', path: `${MODEL_PATH}/map/backrooms_vr.glb` },
-  bazaar_track: { kind: 'path', path: `${MODEL_PATH}/map/bazaar_track.glb` },
-  cloud_station: { kind: 'path', path: `${MODEL_PATH}/map/cloud_station.glb` },
-  enchanted_forest_environment: { kind: 'path', path: `${MODEL_PATH}/map/enchanted_forest_environment.glb` },
-  'fast_racing_3d_-_night_city': { kind: 'path', path: `${MODEL_PATH}/map/fast_racing_3d_-_night_city.glb` },
-  mobile_home: { kind: 'path', path: `${MODEL_PATH}/map/mobile_home.glb` },
-  'neo-tokyo': { kind: 'path', path: `${MODEL_PATH}/map/neo-tokyo.glb` },
-  robin_hood_in_sherwood_forest: { kind: 'path', path: `${MODEL_PATH}/map/robin_hood_in_sherwood_forest.glb` },
-  the_last_stronghold_animated_floating: { kind: 'path', path: `${MODEL_PATH}/map/the_last_stronghold_animated_floating.glb` },
-  the_last_stronghold_animated_floating_collider: { kind: 'path', path: `${MODEL_PATH}/map/the_last_stronghold_animated_floating_collider.glb` },
+  stronghold: { kind: 'path', path: getAssetUrl('stronghold') },
+  stronghold_collider: { kind: 'path', path: getAssetUrl('stronghold_collider') },
+  mobile_home: { kind: 'path', path: getAssetUrl('mobile_home') },
 
 
   // nature

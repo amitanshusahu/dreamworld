@@ -13,6 +13,7 @@ import { Howl } from 'howler'
 import { useKtx2LoaderExtender } from '../../../lib/ktx2'
 import { getSfx } from '../../World/sfx/sfxRegistry'
 import type { SpawnZone } from '../../World/worldTypes'
+import { getAssetUrl } from '../../../pathRegistry'
 
 type ActionName = 'Scene'
 
@@ -96,7 +97,7 @@ type GLTFResult = GLTF & {
   animations: GLTFAction[]
 }
 
-const MODEL_URL = '/models/ignore/map/mobile_home_with_collider.glb'
+const MODEL_URL = getAssetUrl('mobile_home')
 
 /**
  * Spawn zones: the standable tops of the COL_FLOOR_4 and COL_FLOOR_27 colliders,

@@ -14,6 +14,16 @@ const assetUrl = {
   the_human_deer_animated_horror: `${MODEL_PATH}/creatures/the_human_deer_animated_horror.glb`,
   unicorn: `${MODEL_PATH}/creatures/unicorn.glb`,
   girl_yelan: `${MODEL_PATH}/creatures/girl_yelan.glb`,
+
+  // maps
+  stronghold: `${MODEL_PATH}/map/the_last_stronghold_animated_floating.glb`,
+  stronghold_collider: `${MODEL_PATH}/map/the_last_stronghold_animated_floating_collider.glb`,
+  mobile_home: `${MODEL_PATH}/map/mobile_home_with_collider.glb`,
+
+  // fantasy
+  blue_scrub_bush: `${MODEL_PATH}/fantacy/blue_scrub_bush.glb`,
+  'glowing-big-mushroom': `${MODEL_PATH}/fantacy/glowing-big-mushroom.glb`,
+
 } as const
 
 export type AssetName = keyof typeof assetUrl
