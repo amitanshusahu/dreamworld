@@ -4,5 +4,16 @@
  * (or a `Dream.imageUrl` field) when available.
  */
 export function dreamImageUrl(dreamId: string): string {
-  return `https://picsum.photos/seed/${dreamId}/900/600`
+  // return `https://picsum.photos/seed/${dreamId}/900/600`
+  return '/img/bg2.jpg'
+}
+
+/**
+ * Curated art for the featured row. Cycled by position so each of the three
+ * featured cards gets a distinct image.
+ */
+const FEATURED_IMAGES = ['/img/feature/skybound.png', '/img/feature/stronghold.png', '/img/feature/dragon.png']
+
+export function featuredDreamImageUrl(index: number): string {
+  return FEATURED_IMAGES[index % FEATURED_IMAGES.length]
 }
