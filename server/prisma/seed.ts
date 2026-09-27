@@ -24,7 +24,7 @@ const featuredDreams: featuredDream[] = [
     message: "Welcome to the Skybound Fortress — mind the moving walkways up here.",
     likes: 30,
     tags: ["preset", "sky", "fortress", "adventure"],
-    world: { mode: "preset", map: "mobileHome", objects: [] },
+    world: { mode: "preset", map: "mobileHome", objects: [], environment: { weather: "snow", time: "day" } },
   },
   {
     title: "The Last Stronghold",
@@ -32,7 +32,7 @@ const featuredDreams: featuredDream[] = [
     message: "You've reached the Last Stronghold. Cross the wobbling bridges if you dare.",
     likes: 25,
     tags: ["preset", "shrine", "sky", "challenge"],
-    world: { mode: "preset", map: "strongHold", objects: [] },
+    world: { mode: "preset", map: "strongHold", objects: [], environment: { weather: "desert", time: "day" } },
   },
   {
     title: "Dragon's Meadow",
@@ -55,11 +55,36 @@ async function main() {
   for (const dream of featuredDreams) {
     const existing = await prisma.dream.findFirst({
       where: { authorId: admin.id, title: dream.title },
-      select: { id: true },
+      include: {
+        userChat: { include: { userChatHistories: { orderBy: { createdAt: "asc" }, take: 1 } } },
+      },
     });
 
+    const response = { message: dream.message, world: dream.world };
+
+    // Re-seeding rewrites the world (e.g. environment tweaks) while leaving
+    // accrued likes untouched.
     if (existing) {
-      console.log(`skipped (already seeded): ${dream.title}`);
+      const firstHistory = existing.userChat.userChatHistories[0];
+      if (firstHistory) {
+        await prisma.userChatHistory.update({
+          where: { id: firstHistory.id },
+          data: { message: dream.prompt, response },
+        });
+      }
+
+      await prisma.dream.update({
+        where: { id: existing.id },
+        data: { prompt: dream.prompt },
+      });
+
+      await prisma.dreamTags.deleteMany({ where: { dreamId: existing.id } });
+      for (const name of dream.tags) {
+        const tag = await prisma.tags.upsert({ where: { name }, update: {}, create: { name } });
+        await prisma.dreamTags.create({ data: { dreamId: existing.id, tagId: tag.id } });
+      }
+
+      console.log(`updated: ${dream.title}`);
       continue;
     }
 

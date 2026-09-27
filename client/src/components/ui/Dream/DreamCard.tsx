@@ -11,7 +11,8 @@ interface DreamCardProps {
 
 function summaryLabel(summary: dreamWorldSummary): string {
   if (summary.mode === 'preset') {
-    return `Preset · ${summary.map ?? 'map'}`
+    const bits = [summary.map ?? 'map', summary.weather].filter((value): value is string => Boolean(value))
+    return `Preset · ${bits.join(' · ')}`
   }
   const bits = [summary.texture, summary.time].filter((value): value is string => Boolean(value))
   return bits.length > 0 ? `Open · ${bits.join(' · ')}` : 'Open world'

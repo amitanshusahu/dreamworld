@@ -56,7 +56,14 @@ function summarizeWorld(world: worldConfig | null): dreamWorldSummary {
   }
   const modelNames = [...new Set(world.objects.map((object) => object.model))];
   if (world.mode === "preset") {
-    return { mode: "preset", map: world.map, objectCount: world.objects.length, modelNames };
+    return {
+      mode: "preset",
+      map: world.map,
+      weather: world.environment?.weather,
+      time: world.environment?.time,
+      objectCount: world.objects.length,
+      modelNames,
+    };
   }
   return {
     mode: "open",

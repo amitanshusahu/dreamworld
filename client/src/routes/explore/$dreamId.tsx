@@ -79,7 +79,8 @@ function RouteComponent() {
         </div>
       )}
 
-      <div className='pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 sm:p-6'>
+      {!isFullscreen && (
+        <div className='pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-3 p-4 sm:p-6'>
         <div className='pointer-events-auto flex items-center gap-3'>
           <Link to='/explore' title='Back to explore' aria-label='Back to explore' className={iconBtn}>
             <ArrowLeftIcon className='h-5 w-5' />
@@ -132,7 +133,8 @@ function RouteComponent() {
             {isFullscreen ? <CornersInIcon className='h-5 w-5' /> : <CornersOutIcon className='h-5 w-5' />}
           </button>
         </div>
-      </div>
+        </div>
+      )}
     </div>
   )
 }
