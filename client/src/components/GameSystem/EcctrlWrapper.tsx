@@ -11,8 +11,8 @@ import { getPlayerSpawnPosition } from '../World/mapRegistry'
 import type { WorldConfig } from '../World/worldTypes'
 import type { TextureKind } from '../World/texture/textureRegistry'
 import { useFootsteps } from '../World/sfx/useFootsteps'
-import CharacterModel from '../Rendering/models/CharacterModel'
-import { Model as CharacterWithGun } from '../Rendering/models/CharacterWithGun'
+import CharacterModel from '../Rendering/models/character/CharacterModel'
+import { Model as CharacterWithGun } from '../Rendering/models/character/CharacterWithGun'
 
 const MOUSE_SENSITIVITY = 0.0025
 const MAX_LOOK_PITCH = 1.55

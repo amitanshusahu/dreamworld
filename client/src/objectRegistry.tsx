@@ -1,7 +1,8 @@
 import type { ComponentType } from 'react'
 import type { ThreeElements } from '@react-three/fiber'
-import { SkeletonDragon } from './components/Rendering/models/SkeletonDragon'
+import { SkeletonDragon } from './components/Rendering/models/creature/SkeletonDragon'
 import { WeaponPickup } from './components/World/WeaponPickup'
+import { getAssetUrl } from './pathRegistry'
 
 export type ObjectModelProps = ThreeElements['group']
 export type ObjectModelComponent = ComponentType<ObjectModelProps>
@@ -20,20 +21,25 @@ const MODEL_PATH = `${BASE_URL}/models`
  */
 export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   // creatures
-  animated_bird_pigeon: { kind: 'path', path: `${MODEL_PATH}/creatures/animated_bird_pigeon.glb` },
-  'animated-haunted-zombie': { kind: 'path', path: `${MODEL_PATH}/creatures/animated-haunted-zombie.glb` },
-  horse: { kind: 'path', path: `${MODEL_PATH}/creatures/horse.glb` },
-  deer: { kind: 'path', path: `${MODEL_PATH}/creatures/deer.glb` },
-  forest_guardian: { kind: 'path', path: `${MODEL_PATH}/creatures/forest_guardian.glb` },
-  girl_nilou: { kind: 'path', path: `${MODEL_PATH}/creatures/girl_nilou.glb` },
-  phoenix_bird: { kind: 'path', path: `${MODEL_PATH}/creatures/phoenix_bird.glb` },
+  animated_bird_pigeon: { kind: 'path', path: getAssetUrl('animated_bird_pigeon') },
+  'animated-haunted-zombie': { kind: 'path', path: getAssetUrl('animated-haunted-zombie') },
+  horse: { kind: 'path', path: getAssetUrl('horse') },
+  deer: { kind: 'path', path: getAssetUrl('deer') },
+  forest_guardian: { kind: 'path', path: getAssetUrl('forest_guardian') },
+  girl_nilou: { kind: 'path', path: getAssetUrl('girl_nilou') },
+  phoenix_bird: { kind: 'path', path: getAssetUrl('phoenix_bird') },
   skeleton_dragon: { kind: 'component', component: SkeletonDragon },
-  the_human_deer_animated_horror: { kind: 'path', path: `${MODEL_PATH}/creatures/the_human_deer_animated_horror.glb` },
-  unicorn: { kind: 'path', path: `${MODEL_PATH}/creatures/unicorn.glb` },
-  girl_yelan: { kind: 'path', path: `${MODEL_PATH}/creatures/girl_yelan.glb` },
+  the_human_deer_animated_horror: { kind: 'path', path: getAssetUrl('the_human_deer_animated_horror') },
+  unicorn: { kind: 'path', path: getAssetUrl('unicorn') },
+  girl_yelan: { kind: 'path', path: getAssetUrl('girl_yelan') },
 
+
+  // fantasy
   blue_scrub_bush: { kind: 'path', path: `${MODEL_PATH}/fantacy/blue_scrub_bush.glb` },
   glowing_mushroom: { kind: 'path', path: `${MODEL_PATH}/fantacy/glowing_mushroom.glb` },
+
+
+  // maps
   backrooms_vr: { kind: 'path', path: `${MODEL_PATH}/map/backrooms_vr.glb` },
   bazaar_track: { kind: 'path', path: `${MODEL_PATH}/map/bazaar_track.glb` },
   cloud_station: { kind: 'path', path: `${MODEL_PATH}/map/cloud_station.glb` },
@@ -44,6 +50,9 @@ export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   robin_hood_in_sherwood_forest: { kind: 'path', path: `${MODEL_PATH}/map/robin_hood_in_sherwood_forest.glb` },
   the_last_stronghold_animated_floating: { kind: 'path', path: `${MODEL_PATH}/map/the_last_stronghold_animated_floating.glb` },
   the_last_stronghold_animated_floating_collider: { kind: 'path', path: `${MODEL_PATH}/map/the_last_stronghold_animated_floating_collider.glb` },
+
+
+  // nature
   bush: { kind: 'path', path: `${MODEL_PATH}/nature/bush.glb` },
   flower_bush: { kind: 'path', path: `${MODEL_PATH}/nature/flower_bush.glb` },
   flowers: { kind: 'path', path: `${MODEL_PATH}/nature/flowers.glb` },
@@ -54,6 +63,10 @@ export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   rock_b: { kind: 'path', path: `${MODEL_PATH}/nature/rock_b.glb` },
   sakura_tree_1mb: { kind: 'path', path: `${MODEL_PATH}/nature/sakura_tree_1mb.glb` },
   stylized_hand_painted_tree_toon: { kind: 'path', path: `${MODEL_PATH}/nature/stylized_hand_painted_tree_toon.glb` },
+
+
+
+  // props
   animated_old_chest: { kind: 'path', path: '/models/ignore/props/animated_old_chest.glb' },
   bench: { kind: 'path', path: '/models/ignore/props/bench.glb' },
   campfire: { kind: 'path', path: '/models/ignore/props/campfire.glb' },
@@ -62,10 +75,16 @@ export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   'sci_fi_chest_treasurechestchallenge.': { kind: 'path', path: '/models/ignore/props/sci_fi_chest_treasurechestchallenge..glb' },
   table: { kind: 'path', path: '/models/ignore/props/table.glb' },
   'derby_car._free': { kind: 'path', path: '/models/ignore/derby_car._free.glb' },
+
+
   drone: { kind: 'path', path: '/models/ignore/drone.glb' },
   crystal: { kind: 'path', path: '/models/ignore/special/crystal.glb' },
   portal: { kind: 'path', path: '/models/ignore/special/portal.glb' },
   'portal-animated': { kind: 'path', path: '/models/ignore/special/portal-animated.glb' },
+
+
+
+  // structure
   ancient_ruins_pack: { kind: 'path', path: '/models/ignore/structure/ancient_ruins_pack.glb' },
   city_ruins_environment: { kind: 'path', path: '/models/ignore/structure/city_ruins_environment.glb' },
   farm_house: { kind: 'path', path: '/models/ignore/structure/farm_house.glb' },
@@ -74,16 +93,23 @@ export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   house_asset: { kind: 'path', path: '/models/ignore/structure/house_asset.glb' },
   kickelhahn_tower: { kind: 'path', path: '/models/ignore/structure/kickelhahn_tower.glb' },
   old_brick_building__lowpoly: { kind: 'path', path: '/models/ignore/structure/old_brick_building__lowpoly.glb' },
+
+
+
+  // terrain
   grass: { kind: 'path', path: '/models/ignore/terrain/grass.glb' },
   'moist-stones': { kind: 'path', path: '/models/ignore/terrain/moist-stones.glb' },
   pile_burned_trash: { kind: 'path', path: '/models/ignore/terrain/pile_burned_trash.glb' },
   sand_rock_pack: { kind: 'path', path: '/models/ignore/terrain/sand_rock_pack.glb' },
   water_wave_long: { kind: 'path', path: '/models/ignore/terrain/water_wave_long.glb' },
+
+
+
   // weapons
   'm4a1-gun-fps': { kind: 'path', path: '/models/ignore/character/m4a1-gun-fps.glb' },
   'm4a1-gun-fps-optimized': { kind: 'path', path: '/models/ignore/weapon/m4a1.glb' },
   // Collectible rifle: equips the armed character when the player walks into it
-  'm4a1': { kind: 'component', component: WeaponPickup, footprint: [0.5, 0.2, 0.15] },
+  'm4a1': { kind: 'component', component: WeaponPickup},
 }
 
 export function resolveObjectModel(name: string): ObjectModelEntry | undefined {

@@ -3,7 +3,7 @@ import { useFrame, type ThreeElements } from '@react-three/fiber'
 import * as THREE from 'three'
 import { usePlayerStore } from '../../store/playerStore'
 import { usePlayerLoadoutStore } from '../../store/playerLoadoutStore'
-import { Model as M4A1Gun } from '../Rendering/models/M4A1Gun'
+import { Model as M4A1Gun } from '../Rendering/models/weapon/M4A1Gun'
 
 /** How close (meters, ground plane) the player must get before the weapon is taken. */
 const PICKUP_RADIUS = 2.5

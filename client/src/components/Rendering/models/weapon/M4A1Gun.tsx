@@ -11,7 +11,7 @@ import * as THREE from 'three'
 import { type JSX } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { type GLTF } from 'three-stdlib'
-import { useKtx2LoaderExtender } from '../../../lib/ktx2'
+import { useKtx2LoaderExtender } from '../../../../lib/ktx2'
 
 type GLTFResult = GLTF & {
   nodes: {

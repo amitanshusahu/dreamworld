@@ -10,15 +10,16 @@ Title: Skeleton Dragon
 import * as THREE from 'three'
 import { useFrame, useGraph } from '@react-three/fiber'
 import { useGLTF, useAnimations } from '@react-three/drei'
-import { useKtx2LoaderExtender } from '../../../lib/ktx2'
+import { useKtx2LoaderExtender } from '../../../../lib/ktx2'
+import { getAssetUrl } from '../../../../pathRegistry'
 import { type GLTF, SkeletonUtils } from 'three-stdlib'
 import { useEffect, useMemo, useRef, type ComponentProps } from 'react'
 import { RigidBody } from '@react-three/rapier'
 import { Howl } from 'howler'
-import { useCameraShakeStore } from '../../../store/cameraShakeStore'
-import { usePlayerStore } from '../../../store/playerStore'
-import { useDialogueStore, type Dialogue } from '../../../store/dialogueStore'
-import { registerHitTarget } from '../../World/combat/hitTargets'
+import { useCameraShakeStore } from '../../../../store/cameraShakeStore'
+import { usePlayerStore } from '../../../../store/playerStore'
+import { useDialogueStore, type Dialogue } from '../../../../store/dialogueStore'
+import { registerHitTarget } from '../../../World/combat/hitTargets'
 
 // attack_4 -> roar, attack_5 -> fly roar, soar -> soar, travelrun -> run, travelmove -> walk, travelidle -> idle , stunidle ->  idle / seems like eating
 type ActionName = 'attack_4' | 'attack_5' | 'soar' | 'travelrun' | 'travelmove' | 'travelidle' | 'stunidle'
@@ -52,6 +53,8 @@ type SkeletonDragonProps = ComponentProps<'group'> & {
 }
 
 type DragonMode = 'idle' | 'roar' | 'fly' | 'soar' | 'departed'
+
+const MODEL_URL = getAssetUrl('skeleton_dragon')
 
 const MAX_HEAR_DISTANCE = 200
 const FLY_WORLD_HEIGHT = 100
@@ -96,7 +99,7 @@ export function SkeletonDragon({ mode, collider=false, scale = 1, alertRadius = 
   const group = useRef<THREE.Group | null>(null)
   const lift = useRef<THREE.Group | null>(null)
   const extendWithKtx2 = useKtx2LoaderExtender()
-  const { scene, animations } = useGLTF('/models/ignore/creatures/skeleton_dragon.glb', true, true, extendWithKtx2)
+  const { scene, animations } = useGLTF(MODEL_URL, true, true, extendWithKtx2)
   const clone = useMemo(() => SkeletonUtils.clone(scene), [scene])
   const { nodes, materials } = useGraph(clone) as unknown as GLTFResult
   const { actions } = useAnimations(animations, group)
