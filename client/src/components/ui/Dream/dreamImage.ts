@@ -3,8 +3,8 @@
  * dream keeps a stable image across reloads. Swap this for real thumbnails
  * (or a `Dream.imageUrl` field) when available.
  */
-export function dreamImageUrl(dreamId: string): string {
-  // return `https://picsum.photos/seed/${dreamId}/900/600`
+export function dreamImageUrl(_dreamId: string): string {
+  // return `https://picsum.photos/seed/${_dreamId}/900/600`
   return '/img/bg2.jpg'
 }
 
