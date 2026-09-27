@@ -50,7 +50,7 @@ type GLTFResult = GLTF & {
 
 const MODEL_URL = getAssetUrl('girl_yelan')
 
-export function Model(props: JSX.IntrinsicElements['group']) {
+export function GirlYelan(props: JSX.IntrinsicElements['group']) {
   const extendWithKtx2 = useKtx2LoaderExtender()
   const { scene } = useGLTF(MODEL_URL, true, true, extendWithKtx2)
   const clone = React.useMemo(() => SkeletonUtils.clone(scene), [scene])

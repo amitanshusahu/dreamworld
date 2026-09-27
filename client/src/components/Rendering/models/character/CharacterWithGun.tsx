@@ -18,6 +18,7 @@ import { SFX_REGISTRY } from '../../../World/sfx/sfxRegistry'
 import { getHitTargets, ownerOf } from '../../../World/combat/hitTargets'
 import { usePlayerHudStore } from '../../../../store/playerHudStore'
 import { DEFAULT_RECOIL_DURATION_MS, useCameraShakeStore } from '../../../../store/cameraShakeStore'
+import { getAssetUrl } from '../../../../pathRegistry'
 
 type ActionName = 'Draw' | 'Reload' | 'Fire' | 'Reload_Empty' | 'Holster'
 
@@ -102,10 +103,12 @@ function playPoseOnce(action: THREE.AnimationAction) {
   action.play()
 }
 
+const MODEL_URL = getAssetUrl('m4a1-gun-fps')
+
 export function Model(props: JSX.IntrinsicElements['group']) {
   const group = React.useRef<THREE.Group | null>(null)
   const extendWithKtx2 = useKtx2LoaderExtender()
-  const { scene, animations } = useGLTF('/models/ignore/character/m4a1-gun-fps.glb', true, true, extendWithKtx2)
+  const { scene, animations } = useGLTF(MODEL_URL, true, true, extendWithKtx2)
   const clone = React.useMemo(() => SkeletonUtils.clone(scene), [scene])
   const { nodes, materials } = useGraph(clone) as unknown as GLTFResult
   const { actions, mixer } = useAnimations(animations, group)

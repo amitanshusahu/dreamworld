@@ -3,6 +3,12 @@ import type { ThreeElements } from '@react-three/fiber'
 import { SkeletonDragon } from './components/Rendering/models/creature/SkeletonDragon'
 import { WeaponPickup } from './components/World/WeaponPickup'
 import { getAssetUrl } from './pathRegistry'
+import { Pigeon } from './components/Rendering/models/creature/Pigeon'
+import { BoneClawUndead } from './components/Rendering/models/creature/BoneClawUndead'
+import { GirlNilou } from './components/Rendering/models/creature/GirlNilou'
+import { GirlYelan } from './components/Rendering/models/creature/GirlYelan'
+import { Phoenix } from './components/Rendering/models/creature/Phoenix'
+import { Wendigo } from './components/Rendering/models/creature/Wendigo'
 
 export type ObjectModelProps = ThreeElements['group']
 export type ObjectModelComponent = ComponentType<ObjectModelProps>
@@ -21,17 +27,17 @@ const MODEL_PATH = `${BASE_URL}/models`
  */
 export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
   // creatures
-  animated_bird_pigeon: { kind: 'path', path: getAssetUrl('animated_bird_pigeon') },
-  animated_haunted_zombie: { kind: 'path', path: getAssetUrl('animated-haunted-zombie') },
+  animated_bird_pigeon: { kind: 'component', component: Pigeon },
+  bone_claw_undead: { kind: 'component', component: BoneClawUndead },
   horse: { kind: 'path', path: getAssetUrl('horse') },
   deer: { kind: 'path', path: getAssetUrl('deer') },
   forest_guardian: { kind: 'path', path: getAssetUrl('forest_guardian') },
-  girl_nilou: { kind: 'path', path: getAssetUrl('girl_nilou') },
-  phoenix_bird: { kind: 'path', path: getAssetUrl('phoenix_bird') },
+  girl_nilou: { kind: 'component', component: GirlNilou },
+  phoenix_bird: { kind: 'component', component: Phoenix },
   skeleton_dragon: { kind: 'component', component: SkeletonDragon },
-  the_human_deer_animated_horror: { kind: 'path', path: getAssetUrl('the_human_deer_animated_horror') },
+  the_human_deer_animated_horror: { kind: 'component', component: Wendigo },
   unicorn: { kind: 'path', path: getAssetUrl('unicorn') },
-  girl_yelan: { kind: 'path', path: getAssetUrl('girl_yelan') },
+  girl_yelan: { kind: 'component', component: GirlYelan },
 
 
   // fantasy
@@ -46,63 +52,52 @@ export const MODEL_REGISTRY: Record<string, ObjectModelEntry> = {
 
 
   // nature
-  bush: { kind: 'path', path: `${MODEL_PATH}/nature/bush.glb` },
-  flower_bush: { kind: 'path', path: `${MODEL_PATH}/nature/flower_bush.glb` },
-  flowers: { kind: 'path', path: `${MODEL_PATH}/nature/flowers.glb` },
-  mushroom: { kind: 'path', path: `${MODEL_PATH}/nature/mushroom.glb` },
-  oak_trees: { kind: 'path', path: `${MODEL_PATH}/nature/oak_trees.glb` },
-  obj_nat_rock_01: { kind: 'path', path: `${MODEL_PATH}/nature/obj_nat_rock_01.glb` },
-  pine_tree: { kind: 'path', path: `${MODEL_PATH}/nature/pine_tree.glb` },
-  rock_b: { kind: 'path', path: `${MODEL_PATH}/nature/rock_b.glb` },
-  sakura_tree_1mb: { kind: 'path', path: `${MODEL_PATH}/nature/sakura_tree_1mb.glb` },
-  stylized_hand_painted_tree_toon: { kind: 'path', path: `${MODEL_PATH}/nature/stylized_hand_painted_tree_toon.glb` },
+  bush: { kind: 'path', path: getAssetUrl('bush') },
+  flower_bush: { kind: 'path', path: getAssetUrl('flower_bush') },
+  spider_lily: { kind: 'path', path: getAssetUrl('spider_lily') },
+  mushroom: { kind: 'path', path: getAssetUrl('mushroom') },
+  oak_trees: { kind: 'path', path: getAssetUrl('oak_trees') },
+  rock: { kind: 'path', path: getAssetUrl('rock') },
+  pine_tree: { kind: 'path', path: getAssetUrl('pine_tree') },
+  brown_rock: { kind: 'path', path: getAssetUrl('brown_rock') },
+  sakura_tree_with_bench: { kind: 'path', path: getAssetUrl('sakura_tree_with_bench') },
+  toon_tree: { kind: 'path', path: getAssetUrl('toon_tree') },
 
 
 
   // props
-  animated_old_chest: { kind: 'path', path: '/models/ignore/props/animated_old_chest.glb' },
-  bench: { kind: 'path', path: '/models/ignore/props/bench.glb' },
-  campfire: { kind: 'path', path: '/models/ignore/props/campfire.glb' },
-  chair: { kind: 'path', path: '/models/ignore/props/chair.glb' },
-  lantern: { kind: 'path', path: '/models/ignore/props/lantern.glb' },
-  'sci_fi_chest_treasurechestchallenge.': { kind: 'path', path: '/models/ignore/props/sci_fi_chest_treasurechestchallenge..glb' },
-  table: { kind: 'path', path: '/models/ignore/props/table.glb' },
-  'derby_car._free': { kind: 'path', path: '/models/ignore/derby_car._free.glb' },
+  animated_old_chest: { kind: 'path', path: getAssetUrl('animated_old_chest') },
+  wooden_bench: { kind: 'path', path: getAssetUrl('wooden_bench') },
+  campfire: { kind: 'path', path: getAssetUrl('campfire') },
+  chair: { kind: 'path', path: getAssetUrl('chair') },
+  lantern: { kind: 'path', path: getAssetUrl('lantern') },
+  rusty_car: { kind: 'path', path: getAssetUrl('rusty_car') },
 
 
-  drone: { kind: 'path', path: '/models/ignore/drone.glb' },
-  crystal: { kind: 'path', path: '/models/ignore/special/crystal.glb' },
-  portal: { kind: 'path', path: '/models/ignore/special/portal.glb' },
-  'portal-animated': { kind: 'path', path: '/models/ignore/special/portal-animated.glb' },
+
+  // special
+  crystal: { kind: 'path', path: getAssetUrl('crystal') },
+  portal: { kind: 'path', path: getAssetUrl('portal') },
 
 
 
   // structure
-  ancient_ruins_pack: { kind: 'path', path: '/models/ignore/structure/ancient_ruins_pack.glb' },
-  city_ruins_environment: { kind: 'path', path: '/models/ignore/structure/city_ruins_environment.glb' },
-  farm_house: { kind: 'path', path: '/models/ignore/structure/farm_house.glb' },
-  high_school: { kind: 'path', path: '/models/ignore/structure/high_school.glb' },
-  house: { kind: 'path', path: '/models/ignore/structure/house.glb' },
-  house_asset: { kind: 'path', path: '/models/ignore/structure/house_asset.glb' },
-  kickelhahn_tower: { kind: 'path', path: '/models/ignore/structure/kickelhahn_tower.glb' },
-  old_brick_building__lowpoly: { kind: 'path', path: '/models/ignore/structure/old_brick_building__lowpoly.glb' },
-
+  ruins: { kind: 'path', path: getAssetUrl('ruins') },
+  city_ruins: { kind: 'path', path: getAssetUrl('city_ruins') },
+  farm_house: { kind: 'path', path: getAssetUrl('farm_house') },
+  high_school: { kind: 'path', path: getAssetUrl('high_school') },
+  house: { kind: 'path', path: getAssetUrl('house') },
+  hut: { kind: 'path', path: getAssetUrl('hut') },
+  kickelhahn_tower: { kind: 'path', path: getAssetUrl('kickelhahn_tower') },
+  old_brick_building: { kind: 'path', path: getAssetUrl('old_brick_building') },
 
 
   // terrain
-  grass: { kind: 'path', path: '/models/ignore/terrain/grass.glb' },
-  'moist-stones': { kind: 'path', path: '/models/ignore/terrain/moist-stones.glb' },
-  pile_burned_trash: { kind: 'path', path: '/models/ignore/terrain/pile_burned_trash.glb' },
-  sand_rock_pack: { kind: 'path', path: '/models/ignore/terrain/sand_rock_pack.glb' },
-  water_wave_long: { kind: 'path', path: '/models/ignore/terrain/water_wave_long.glb' },
-
+  grass: { kind: 'path', path: getAssetUrl('grass') },
 
 
   // weapons
-  'm4a1-gun-fps': { kind: 'path', path: '/models/ignore/character/m4a1-gun-fps.glb' },
-  'm4a1-gun-fps-optimized': { kind: 'path', path: '/models/ignore/weapon/m4a1.glb' },
-  // Collectible rifle: equips the armed character when the player walks into it
-  'm4a1': { kind: 'component', component: WeaponPickup},
+  'm4a1': { kind: 'component', component: WeaponPickup },
 }
 
 export function resolveObjectModel(name: string): ObjectModelEntry | undefined {

@@ -12,6 +12,7 @@ import { type JSX } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { type GLTF } from 'three-stdlib'
 import { useKtx2LoaderExtender } from '../../../../lib/ktx2'
+import { getAssetUrl } from '../../../../pathRegistry'
 
 type GLTFResult = GLTF & {
   nodes: {
@@ -29,9 +30,11 @@ type GLTFResult = GLTF & {
   }
 }
 
+const MODEL_URL = getAssetUrl('m4a1');
+
 export function Model(props: JSX.IntrinsicElements['group']) {
   const extendWithKtx2 = useKtx2LoaderExtender()
-  const { nodes, materials } = useGLTF('/models/ignore/weapon/m4a1.glb', true, true, extendWithKtx2) as unknown as GLTFResult
+  const { nodes, materials } = useGLTF(MODEL_URL, true, true, extendWithKtx2) as unknown as GLTFResult
   return (
     <group {...props} dispose={null}>
       <group rotation={[-Math.PI / 2, 0, 0]}>

@@ -108,7 +108,7 @@ type GLTFResult = GLTF & {
 
 const MODEL_URL = getAssetUrl("the_human_deer_animated_horror")
 
-export function Model(props: JSX.IntrinsicElements['group']) {
+export function Wendigo(props: JSX.IntrinsicElements['group']) {
   const group = useRef<THREE.Group | null>(null)
   const extendWithKtx2 = useKtx2LoaderExtender()
   const { scene, animations } = useGLTF(MODEL_URL, true, true, extendWithKtx2);

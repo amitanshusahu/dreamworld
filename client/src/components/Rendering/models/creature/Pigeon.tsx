@@ -34,7 +34,7 @@ type GLTFResult = GLTF & {
 
 const MODEL_URL = getAssetUrl('animated_bird_pigeon')
 
-export function Model(props: JSX.IntrinsicElements['group']) {
+export function Pigeon(props: JSX.IntrinsicElements['group']) {
   const group = useRef<THREE.Group | null>(null)
   const extendWithKtx2 = useKtx2LoaderExtender()
   const { scene, animations } = useGLTF(MODEL_URL, true, true, extendWithKtx2)
