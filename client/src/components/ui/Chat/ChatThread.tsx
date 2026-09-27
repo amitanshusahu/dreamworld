@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import type { ChatHistoryEntry } from '../../../api/chat'
 import { describeObject, objectCount, objectModelNames, parseAgentTurn } from './worldUtils'
 import Logo from '../../../assets/Logo'
-import { SparkleIcon, TerminalIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { CoinsIcon, SparkleIcon, TerminalIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { ThinkingOrb } from 'thinking-orbs'
 
 interface ChatThreadProps {
@@ -94,6 +94,16 @@ export const ChatThread = memo(function ChatThread({ histories, isPending }: Cha
                       {count} {count === 1 ? 'object' : 'objects'} placed
                       {h.updatedAt && <span className='text-white/30'>· {formatTime(h.updatedAt)}</span>}
                     </p>
+                    {turn.usage && (
+                      <p className='mt-1.5 flex items-center gap-1.5 text-[12px] text-white/45'>
+                        <CoinsIcon className='h-3 w-3 text-blue-300' weight='fill' />
+                        <span className='tabular-nums'>{turn.usage.totalTokens.toLocaleString()} tokens</span>
+                        <span className='text-white/25'>·</span>
+                        <span className='tabular-nums'>{turn.usage.creditsUsed} used</span>
+                        <span className='text-white/25'>·</span>
+                        <span className='tabular-nums'>{turn.usage.creditsLeft} left</span>
+                      </p>
+                    )}
                     {names.length > 0 && (
                       <div className='mt-2.5 flex flex-wrap gap-1.5'>
                         {names.slice(0, 6).map((name) => (
