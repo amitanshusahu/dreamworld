@@ -6,6 +6,8 @@ import Experience from '../../GameSystem/Experience'
 import PlayerHud from '../../GameSystem/PlayerHud'
 import DialogueHud from '../Dialogue/DialogueHud'
 import MissionHud from '../Mission/MissionHud'
+import MultiplayerHud from '../../GameSystem/multiplayer/MultiplayerHud'
+import { useMultiplayerSession } from '../../../hooks/useMultiplayerSession'
 import { WarningCircleIcon } from '@phosphor-icons/react'
 import { ThinkingOrb } from 'thinking-orbs'
 import type { WorldConfig } from '../../World/worldTypes'
@@ -14,6 +16,8 @@ import { WorldLoader } from './WorldLoader'
 interface WorldViewportProps {
   world: WorldConfig | null
   loadFailed: boolean
+  /** Published dream id; when set on an open map, the viewport becomes a multiplayer arena. */
+  multiplayerDreamId?: string
 }
 
 // Assets stream in through nested Suspense boundaries (models, textures, the
@@ -57,14 +61,34 @@ function useWorldAssetsReady(worldKey: string | null) {
   return readyKey === worldKey
 }
 
-export const WorldViewport = memo(function WorldViewport({ world, loadFailed }: WorldViewportProps) {
-  const worldKey = useMemo(() => (world ? JSON.stringify(world) : null), [world])
+export const WorldViewport = memo(function WorldViewport({
+  world,
+  loadFailed,
+  multiplayerDreamId,
+}: WorldViewportProps) {
+  const multiplayerEnabled = !!world && world.mode === 'open' && !!multiplayerDreamId
+
+  // Server-owned gun pickups replace authored m4a1 objects in multiplayer, and
+  // the single-player mission loop is disabled for the arena.
+  const activeWorld = useMemo<WorldConfig | null>(() => {
+    if (!world) return null
+    if (!multiplayerEnabled || world.mode !== 'open') return world
+    return {
+      ...world,
+      objects: world.objects.filter((object) => object.model !== 'm4a1'),
+      missions: [],
+    }
+  }, [world, multiplayerEnabled])
+
+  useMultiplayerSession(multiplayerEnabled ? multiplayerDreamId ?? null : null)
+
+  const worldKey = useMemo(() => (activeWorld ? JSON.stringify(activeWorld) : null), [activeWorld])
   const assetsReady = useWorldAssetsReady(worldKey)
-  const showHud = !!world && assetsReady
+  const showHud = !!activeWorld && assetsReady
 
   return (
     <div className='relative h-full w-full bg-black'>
-      {world ? (
+      {activeWorld ? (
         <>
           <Canvas
             shadows={{ type: THREE.PCFShadowMap }}
@@ -76,7 +100,7 @@ export const WorldViewport = memo(function WorldViewport({ world, loadFailed }: 
             }}
           >
             <Suspense fallback={null}>
-              <Experience config={world} />
+              <Experience config={activeWorld} multiplayer={multiplayerEnabled} />
             </Suspense>
           </Canvas>
           {!assetsReady && <WorldLoader />}
@@ -98,9 +122,15 @@ export const WorldViewport = memo(function WorldViewport({ world, loadFailed }: 
           )}
         </div>
       )}
-      {showHud && <PlayerHud />}
-      {showHud && <DialogueHud />}
-      {showHud && <MissionHud />}
+      {showHud && multiplayerEnabled ? (
+        <MultiplayerHud />
+      ) : (
+        <>
+          {showHud && <PlayerHud />}
+          {showHud && <DialogueHud />}
+          {showHud && <MissionHud />}
+        </>
+      )}
     </div>
   )
 })

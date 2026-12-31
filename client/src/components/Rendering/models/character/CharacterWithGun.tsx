@@ -17,8 +17,11 @@ import { useKtx2LoaderExtender } from '../../../../lib/ktx2'
 import { SFX_REGISTRY } from '../../../World/sfx/sfxRegistry'
 import { getHitTargets, ownerOf } from '../../../World/combat/hitTargets'
 import { usePlayerHudStore } from '../../../../store/playerHudStore'
+import { useMultiplayerStore } from '../../../../store/multiplayerStore'
 import { DEFAULT_RECOIL_DURATION_MS, useCameraShakeStore } from '../../../../store/cameraShakeStore'
 import { getAssetUrl } from '../../../../pathRegistry'
+import { sendShoot } from '../../../../multiplayer/socket'
+import { FIRE_INTERVAL_MS, SHOT_RANGE } from '../../../../sharedTypes/multiplayer/multiplayer.model'
 
 type ActionName = 'Draw' | 'Reload' | 'Fire' | 'Reload_Empty' | 'Holster'
 
@@ -79,10 +82,6 @@ const VIEWMODEL_YAW = Math.PI
  */
 const MUZZLE_LOCAL: [number, number, number] = [-6.02, 147, 63.2]
 
-/** Minimum gap between shots (~600 rpm). Also the hold-to-fire cadence. */
-const FIRE_INTERVAL_MS = 100
-/** Hitscan reach in meters; targets beyond it are never resolved. */
-const RANGE = 100
 const FIRE_FADE_IN = 0.03
 /** Blend the held Draw pose back over the recoil once the Fire clip ends. */
 const DRAW_RESTORE_FADE = 0.12
@@ -105,7 +104,12 @@ function playPoseOnce(action: THREE.AnimationAction) {
 
 const MODEL_URL = getAssetUrl('m4a1-gun-fps')
 
-export function Model(props: JSX.IntrinsicElements['group']) {
+type CharacterWithGunProps = JSX.IntrinsicElements['group'] & {
+  /** True in published open-map rooms: shots are sent to the server instead of damaging creatures locally. */
+  multiplayer?: boolean
+}
+
+export function Model({ multiplayer = false, ...props }: CharacterWithGunProps) {
   const group = React.useRef<THREE.Group | null>(null)
   const extendWithKtx2 = useKtx2LoaderExtender()
   const { scene, animations } = useGLTF(MODEL_URL, true, true, extendWithKtx2)
@@ -130,9 +134,19 @@ export function Model(props: JSX.IntrinsicElements['group']) {
 
   const firingRef = React.useRef(false)
   const lastShotAtRef = React.useRef(0)
+  const nextShotIdRef = React.useRef(0)
   const flashUntilRef = React.useRef(0)
   const tracerUntilRef = React.useRef(0)
   const fireRef = React.useRef<() => void>(() => {})
+
+  const canFireNow = React.useCallback(() => {
+    if (document.pointerLockElement !== renderer.domElement) return false
+    if (!multiplayer) return !usePlayerHudStore.getState().isGameOver
+
+    const state = useMultiplayerStore.getState()
+    const self = state.players.find((player) => player.id === state.selfId)
+    return state.status === 'connected' && !!self && self.alive && self.armed
+  }, [renderer, multiplayer])
 
   // Equipping plays Draw once and holds it on the final frame. Nothing else
   // drives the rig, so the weapon sits in that pose until it is equipped again.
@@ -191,27 +205,45 @@ export function Model(props: JSX.IntrinsicElements['group']) {
 
   // The firing routine: resolve the shot immediately, then play its feedback.
   fireRef.current = () => {
+    if (multiplayer && !canFireNow()) return
+
     const now = performance.now()
     if (now - lastShotAtRef.current < FIRE_INTERVAL_MS) return
     lastShotAtRef.current = now
 
-    // 1. Raycast straight down the crosshair. Only registered hit targets are
-    //    tested — never the whole scene — so environment hits cost nothing and
-    //    the viewmodel can never clip its own ray.
-    raycaster.setFromCamera(screenCenter, camera)
-    raycaster.far = RANGE
-    const targets = getHitTargets()
-    const hits = targets.length > 0 ? raycaster.intersectObjects(targets.map((t) => t.root), true) : []
-    const first = hits[0]
-    const owner = first ? ownerOf(first.object) : undefined
-    const hitPoint = first && owner ? first.point.clone() : null
+    let hitPoint: THREE.Vector3 | null = null
+
+    if (multiplayer) {
+      // 1. Multiplayer: the server owns hit detection. Send the camera ray and
+      //    let the server resolve player hits, damage, kills, and score.
+      const direction = new THREE.Vector3()
+      camera.getWorldDirection(direction)
+      const origin = camera.position
+      sendShoot({
+        shotId: nextShotIdRef.current,
+        origin: { x: origin.x, y: origin.y, z: origin.z },
+        direction: { x: direction.x, y: direction.y, z: direction.z },
+      })
+      nextShotIdRef.current += 1
+    } else {
+      // 1. Raycast straight down the crosshair. Only registered hit targets are
+      //    tested — never the whole scene — so environment hits cost nothing and
+      //    the viewmodel can never clip its own ray.
+      raycaster.setFromCamera(screenCenter, camera)
+      raycaster.far = SHOT_RANGE
+      const targets = getHitTargets()
+      const hits = targets.length > 0 ? raycaster.intersectObjects(targets.map((t) => t.root), true) : []
+      const first = hits[0]
+      const owner = first ? ownerOf(first.object) : undefined
+      hitPoint = first && owner ? first.point.clone() : null
+
+      // 2. Hit reaction — environment resolves to no owner, so it does nothing.
+      if (hitPoint && first && owner) owner.onHit(hitPoint, first.distance)
+    }
 
     const muzzleWorld = new THREE.Vector3()
     if (muzzleRef.current) muzzleRef.current.getWorldPosition(muzzleWorld)
     else muzzleWorld.copy(camera.position)
-
-    // 2. Hit reaction — environment resolves to no owner, so it does nothing.
-    if (hitPoint && first && owner) owner.onHit(hitPoint, first.distance)
 
     // 3. Muzzle flash
     const flash = flashGroupRef.current
@@ -234,7 +266,7 @@ export function Model(props: JSX.IntrinsicElements['group']) {
     if (tracer) {
       const direction = new THREE.Vector3()
       camera.getWorldDirection(direction)
-      const endPoint = hitPoint ?? muzzleWorld.clone().addScaledVector(direction, RANGE)
+      const endPoint = hitPoint ?? muzzleWorld.clone().addScaledVector(direction, SHOT_RANGE)
       const span = endPoint.clone().sub(muzzleWorld)
       const length = span.length()
       if (length > 0.001) {
@@ -259,12 +291,8 @@ export function Model(props: JSX.IntrinsicElements['group']) {
 
   // Left mouse fires; holding it repeats at the cadence above.
   React.useEffect(() => {
-    const canvas = renderer.domElement
-    const canFire = () =>
-      document.pointerLockElement === canvas && !usePlayerHudStore.getState().isGameOver
-
     const onMouseDown = (event: MouseEvent) => {
-      if (event.button !== 0 || !canFire()) return
+      if (event.button !== 0 || !canFireNow()) return
       firingRef.current = true
       fireRef.current()
     }
@@ -282,14 +310,13 @@ export function Model(props: JSX.IntrinsicElements['group']) {
       window.removeEventListener('blur', stop)
       document.removeEventListener('pointerlockchange', stop)
     }
-  }, [renderer])
+  }, [canFireNow])
 
   useFrame(() => {
     const now = performance.now()
 
     if (firingRef.current) {
-      const locked = document.pointerLockElement === renderer.domElement
-      if (locked && !usePlayerHudStore.getState().isGameOver) fireRef.current()
+      if (canFireNow()) fireRef.current()
       else firingRef.current = false
     }
 

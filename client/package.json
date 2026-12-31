@@ -30,6 +30,7 @@
     "react": "^19.2.8",
     "react-3-fiber": ".",
     "react-dom": "^19.2.8",
+    "socket.io-client": "^4.8.4",
     "tailwindcss": "^4.3.3",
     "thinking-orbs": "^0.3.1",
     "three": "^0.186.0",

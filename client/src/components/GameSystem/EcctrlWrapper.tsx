@@ -6,7 +6,9 @@ import { Ecctrl, type EcctrlHandle } from 'ecctrl'
 import { useCameraShakeStore } from '../../store/cameraShakeStore'
 import { usePlayerHudStore } from '../../store/playerHudStore'
 import { usePlayerLoadoutStore } from '../../store/playerLoadoutStore'
+import { useMultiplayerStore } from '../../store/multiplayerStore'
 import { usePlayerStore } from '../../store/playerStore'
+import { PLAYER_EYE_HEIGHT_ABOVE_CENTER } from '../../sharedTypes/multiplayer/multiplayer.model'
 import { getPlayerSpawnPosition } from '../World/mapRegistry'
 import type { WorldConfig } from '../World/worldTypes'
 import type { TextureKind } from '../World/texture/textureRegistry'
@@ -16,7 +18,6 @@ import { Model as CharacterWithGun } from '../Rendering/models/character/Charact
 
 const MOUSE_SENSITIVITY = 0.0025
 const MAX_LOOK_PITCH = 1.55
-const EYE_HEIGHT_ABOVE_CENTER = 0.62
 const WALK_SPEED = 4
 const RUN_SPEED = 8
 const CAPSULE_RADIUS = 0.5
@@ -25,27 +26,62 @@ const CAPSULE_HALF_HEIGHT = 0.5
 interface EcctrlWrapperProps {
   mapId: string
   config?: WorldConfig
+  multiplayer?: boolean
 }
 
-export default function EcctrlWrapper({ mapId, config }: EcctrlWrapperProps) {
+export default function EcctrlWrapper({ mapId, config, multiplayer = false }: EcctrlWrapperProps) {
   const ecctrlRef = useRef<EcctrlHandle>(null)
   const viewmodelRef = useRef<THREE.Group>(null)
   const activeCharacter = usePlayerLoadoutStore((s) => s.activeCharacter)
+  const multiplayerSpawn = useMultiplayerStore((s) => s.spawn)
+  const multiplayerSpawnVersion = useMultiplayerStore((s) => s.spawnVersion)
+  const selfAliveInMultiplayer = useMultiplayerStore((s) => {
+    if (!s.selfId) return false
+    return s.players.find((player) => player.id === s.selfId)?.alive ?? false
+  })
 
   const texture: TextureKind =
     config?.mode === 'open' ? (config.ground?.texture ?? 'default') : 'default'
   const { playStep } = useFootsteps(texture)
 
-  const spawnPosition = useMemo(
+  const localSpawnPosition = useMemo(
     () => getPlayerSpawnPosition(mapId, config),
     [mapId, config],
   )
 
+  // Keep the tuple identity tied only to the server spawn, so an unrelated
+  // world-config rerender can never hand <Ecctrl> a "new" position prop.
+  const multiplayerSpawnPosition = useMemo<[number, number, number] | null>(() => {
+    return multiplayerSpawn
+      ? [multiplayerSpawn.x, multiplayerSpawn.y, multiplayerSpawn.z]
+      : null
+  }, [multiplayerSpawn])
+
+  // In multiplayer the server chooses the spawn, so the body waits to mount
+  // until the room join supplies one. Solo keeps its local random spawn.
+  const spawnPosition = multiplayer ? multiplayerSpawnPosition : localSpawnPosition
+
   useEffect(() => {
+    if (!spawnPosition) return
     usePlayerStore.getState().setPlayerPosition(
       new THREE.Vector3(...spawnPosition),
     )
   }, [spawnPosition])
+
+  // Server respawns move the authoritative capsule to a fresh point. Snap the
+  // local Rapier body there (initial joins already mount at the spawn above).
+  useEffect(() => {
+    if (!multiplayer || multiplayerSpawnVersion === 0 || !multiplayerSpawn) return
+    const controller = ecctrlRef.current
+    if (!controller) return
+
+    controller.body.setTranslation(
+      { x: multiplayerSpawn.x, y: multiplayerSpawn.y, z: multiplayerSpawn.z },
+      true,
+    )
+    controller.body.setLinvel({ x: 0, y: 0, z: 0 }, true)
+    controller.setMovement({})
+  }, [multiplayer, multiplayerSpawnVersion, multiplayerSpawn])
 
   const pressedKeysRef = useRef<Set<string>>(new Set())
 
@@ -140,9 +176,19 @@ export default function EcctrlWrapper({ mapId, config }: EcctrlWrapperProps) {
 
     const keys = pressedKeysRef.current
 
-    // Once the run is over (alarm rang) the player wakes up: ignore input and
-    // drop any keys still held so the body coasts to a stop.
-    const active = !usePlayerHudStore.getState().isGameOver
+    // Once the run is over (alarm rang, or death in multiplayer) input stops
+    // and held keys are dropped so the body coasts to a stop. Multiplayer
+    // additionally requires pointer lock and a living, connected player.
+    const hudState = usePlayerHudStore.getState()
+    const multiplayerState = useMultiplayerStore.getState()
+    const selfInRoom = multiplayerState.players.find(
+      (player) => player.id === multiplayerState.selfId,
+    )
+    const active = multiplayer
+      ? multiplayerState.status === 'connected' &&
+        hudState.isPointerLocked &&
+        (selfInRoom?.alive ?? false)
+      : !hudState.isGameOver
 
     controller.setMovement({
       forward:
@@ -217,7 +263,7 @@ export default function EcctrlWrapper({ mapId, config }: EcctrlWrapperProps) {
 
     state.camera.position.set(
       bodyPosition.x + shakeX + recoilX,
-      bodyPosition.y + EYE_HEIGHT_ABOVE_CENTER + shakeY + recoilY,
+      bodyPosition.y + PLAYER_EYE_HEIGHT_ABOVE_CENTER + shakeY + recoilY,
       bodyPosition.z,
     )
 
@@ -245,16 +291,21 @@ export default function EcctrlWrapper({ mapId, config }: EcctrlWrapperProps) {
     usePlayerStore.getState().setPlayerHeading(lookYawRef.current)
   })
 
+  if (!spawnPosition) return null
+
+  const showArmedViewmodel =
+    activeCharacter === 'armed' && (!multiplayer || selfAliveInMultiplayer)
+
   return (
     <>
       {/* Portalled to the scene root rather than into the capsule so the model
           can be driven straight from the camera above; the scene sits at the
           origin, so the rig's world transform is the camera's. */}
-      {activeCharacter === 'armed'
+      {showArmedViewmodel
         && createPortal(
           <group ref={viewmodelRef}>
             <Suspense fallback={null}>
-              <CharacterWithGun />
+              <CharacterWithGun multiplayer={multiplayer} />
             </Suspense>
           </group>,
           scene,

@@ -1,5 +1,5 @@
 import { Physics } from '@react-three/rapier'
-import { useMemo } from 'react'
+import { Suspense, useMemo } from 'react'
 import Lights from '../Rendering/Lights'
 import { World } from '../World/World'
 import MissionZones from '../World/MissionZones'
@@ -15,8 +15,14 @@ import { useEffect, useState } from 'react'
 import { EffectComposer, Vignette } from '@react-three/postprocessing'
 import { useTexture } from '@react-three/drei'
 import { groundTexturePaths } from '../Rendering/map/OpenPlains'
+import MultiplayerScene from './multiplayer/MultiplayerScene'
 
-export default function Experience({ config }: { config: WorldConfig }) {
+interface ExperienceProps {
+  config: WorldConfig
+  multiplayer?: boolean
+}
+
+export default function Experience({ config, multiplayer = false }: ExperienceProps) {
   const worldConfig = config
   const mapId = worldConfig.mode === 'open' ? 'openPlains' : worldConfig.map
   const environment = worldConfig.environment
@@ -37,17 +43,24 @@ export default function Experience({ config }: { config: WorldConfig }) {
     return () => clearTimeout(timeout);
   }, []);
 
-  const missions = useMemo(() => worldConfig.missions ?? [], [worldConfig.missions])
+  // PvP arenas do not run the single-player mission/alarm loop.
+  const missions = useMemo(
+    () => (multiplayer ? [] : worldConfig.missions ?? []),
+    [multiplayer, worldConfig.missions],
+  )
 
   useEffect(() => {
     useMissionStore.getState().setMissions(missions)
   }, [missions])
 
   // A freshly generated world starts the player unarmed: the previous world's
-  // weapon (and its already-consumed pickup) must not carry over.
+  // weapon (and its already-consumed pickup) must not carry over. In PvP the
+  // server owns the loadout and the session syncs it from roster events, so a
+  // world-config refresh must never strip the local player's rifle.
   useEffect(() => {
+    if (multiplayer) return
     usePlayerLoadoutStore.getState().resetLoadout()
-  }, [worldConfig])
+  }, [worldConfig, multiplayer])
 
   return (
     <>
@@ -70,10 +83,15 @@ export default function Experience({ config }: { config: WorldConfig }) {
       {/*  note for me: gravty set through Ecctrl in EcctrlWrapper */}
       <Physics timeStep="vary" gravity={[0, 0, 0]} paused={!physicsActive}>
         <World config={worldConfig} />
-        <MissionZones missions={missions}/>
-        <EcctrlWrapper mapId={mapId} config={worldConfig} />
-        <MapCoverage config={worldConfig} />
+        {!multiplayer && <MissionZones missions={missions} />}
+        <EcctrlWrapper mapId={mapId} config={worldConfig} multiplayer={multiplayer} />
+        {!multiplayer && <MapCoverage config={worldConfig} />}
       </Physics>
+      {multiplayer && (
+        <Suspense fallback={null}>
+          <MultiplayerScene />
+        </Suspense>
+      )}
     </>
   );
 }

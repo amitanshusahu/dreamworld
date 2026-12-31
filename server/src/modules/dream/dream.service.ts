@@ -5,7 +5,7 @@ import type {
   dreamWorldSummary,
   publishDreamParams,
 } from "@/sharedTypes/dream/dream.model";
-import { worldSchema, type worldConfig } from "@/sharedTypes/world/world.model";
+import { worldSchema, type openWorldConfig, type worldConfig } from "@/sharedTypes/world/world.model";
 
 function withTagNames<T extends { dreamTags: { tag: { name: string } }[] }>(dream: T) {
   const { dreamTags, ...rest } = dream;
@@ -203,6 +203,42 @@ export async function getDreamWorld(userId: string, dreamId: string) {
   });
 
   return { dream: toExploreDream(dream, !!like), world };
+}
+
+/**
+ * Latest world of a published dream, but only when it is an open-mode map.
+ * Multiplayer rooms are built from this server-side snapshot, never from a
+ * world payload supplied by a client.
+ */
+export async function getDreamOpenWorld(dreamId: string): Promise<openWorldConfig> {
+  const dream = await prisma.dream.findUnique({
+    where: { id: dreamId },
+    select: {
+      userChat: {
+        select: {
+          userChatHistories: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+            select: { message: true, response: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!dream) {
+    throw new ApiError(404, "Dream not found");
+  }
+
+  const world = latestWorld(dream.userChat.userChatHistories);
+  if (!world) {
+    throw new ApiError(404, "This dream has no world to play");
+  }
+  if (world.mode !== "open") {
+    throw new ApiError(400, "This dream is not an open multiplayer map");
+  }
+
+  return world;
 }
 
 /** Idempotent like/unlike; keeps the denormalized Dream.likes counter in sync. */

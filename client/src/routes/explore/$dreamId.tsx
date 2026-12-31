@@ -55,7 +55,7 @@ function RouteComponent() {
   return (
     <div ref={viewportRef} className='relative h-screen w-screen overflow-hidden bg-black text-white'>
       {world ? (
-        <WorldViewport world={world} loadFailed={false} />
+        <WorldViewport world={world} loadFailed={false} multiplayerDreamId={dream?.id} />
       ) : (
         <div className='flex h-full flex-col items-center justify-center px-6 text-center'>
           {query.isError ? (
