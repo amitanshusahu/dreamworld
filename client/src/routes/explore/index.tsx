@@ -24,10 +24,15 @@ function RouteComponent() {
   const dreamsQuery = useExploreDreams()
 
   const dreams = dreamsQuery.data ?? []
-  const { featured, rest } = useMemo(() => {
-    const sorted = [...dreams].sort((a, b) => b.likes - a.likes)
-    return { featured: sorted.slice(0, 3), rest: sorted.slice(3) }
-  }, [dreams])
+  // The API pins the three built-in featured maps first (flagged `featured`)
+  // and returns community dreams after them in like order.
+  const { featured, rest } = useMemo(
+    () => ({
+      featured: dreams.filter((dream) => dream.featured),
+      rest: dreams.filter((dream) => !dream.featured),
+    }),
+    [dreams],
+  )
 
   const isEmpty = !dreamsQuery.isPending && !dreamsQuery.isError && dreams.length === 0
 

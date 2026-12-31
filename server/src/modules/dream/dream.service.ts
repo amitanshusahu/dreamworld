@@ -6,6 +6,8 @@ import type {
   publishDreamParams,
 } from "@/sharedTypes/dream/dream.model";
 import { worldSchema, type openWorldConfig, type worldConfig } from "@/sharedTypes/world/world.model";
+import { getFeaturedDreamIndex } from "./featuredDreams";
+import { ensureFeaturedDreams } from "./featuredDreams.service";
 
 function withTagNames<T extends { dreamTags: { tag: { name: string } }[] }>(dream: T) {
   const { dreamTags, ...rest } = dream;
@@ -27,12 +29,12 @@ interface dreamRecord {
   createdAt: Date;
   updatedAt: Date;
   dreamTags: { tag: { name: string } }[];
-  author: { id: string; name: string | null; avatarUrl: string | null };
+  author: { id: string; name: string | null; avatarUrl: string | null; email: string };
   userChat: { userChatHistories: historyRecord[] };
 }
 
 const dreamRelations = {
-  author: { select: { id: true, name: true, avatarUrl: true } },
+  author: { select: { id: true, name: true, avatarUrl: true, email: true } },
   dreamTags: { include: { tag: true } },
   userChat: { include: { userChatHistories: { orderBy: { createdAt: "desc" }, take: 1 } } },
 } as const;
@@ -85,9 +87,16 @@ function toExploreDream(dream: dreamRecord, likedByMe: boolean) {
     authorId: dream.authorId,
     likes: dream.likes,
     tags: dream.dreamTags.map((dt) => dt.tag.name),
-    author: dream.author,
+    // Author email is used only to identify the built-in featured maps and is
+    // never sent to clients.
+    author: {
+      id: dream.author.id,
+      name: dream.author.name,
+      avatarUrl: dream.author.avatarUrl,
+    },
     likedByMe,
     summary: summarizeWorld(world),
+    featured: getFeaturedDreamIndex(dream.author.email, dream.title) >= 0,
     createdAt: dream.createdAt.toISOString(),
     updatedAt: dream.updatedAt.toISOString(),
   };
@@ -165,8 +174,21 @@ export async function listDreamsForUser(userId: string) {
   return dreams.map(withTagNames);
 }
 
-/** Every published dream, most-liked first — the explore feed. */
+/**
+ * Explore feed: the three built-in featured maps in their fixed order, then
+ * every community dream sorted by likes. The built-ins are ensured to exist so
+ * an unseeded database still shows them instead of promoting community posts
+ * into the Featured row.
+ */
 export async function listExploreDreams(userId: string) {
+  try {
+    await ensureFeaturedDreams();
+  } catch (error) {
+    // Never let seed maintenance take down the community feed. If the featured
+    // rows are already present they still show up via the normal query below.
+    console.error("[dreams] failed to ensure featured dreams", error);
+  }
+
   const dreams = await prisma.dream.findMany({
     include: dreamRelations,
     orderBy: [{ likes: "desc" }, { createdAt: "desc" }],
@@ -178,7 +200,19 @@ export async function listExploreDreams(userId: string) {
   });
   const likedIds = new Set(likes.map((like) => like.dreamId));
 
-  return dreams.map((dream) => toExploreDream(dream, likedIds.has(dream.id)));
+  const rankedDreams = [...dreams].sort((a, b) => {
+    const aFeaturedIndex = getFeaturedDreamIndex(a.author.email, a.title);
+    const bFeaturedIndex = getFeaturedDreamIndex(b.author.email, b.title);
+    const aIsFeatured = aFeaturedIndex >= 0;
+    const bIsFeatured = bFeaturedIndex >= 0;
+
+    if (aIsFeatured && bIsFeatured) return aFeaturedIndex - bFeaturedIndex;
+    if (aIsFeatured) return -1;
+    if (bIsFeatured) return 1;
+    return b.likes - a.likes || b.createdAt.getTime() - a.createdAt.getTime();
+  });
+
+  return rankedDreams.map((dream) => toExploreDream(dream, likedIds.has(dream.id)));
 }
 
 /** A single dream plus the latest world state of its chat, for the full-screen viewer. */

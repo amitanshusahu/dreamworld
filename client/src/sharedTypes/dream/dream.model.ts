@@ -46,6 +46,8 @@ export const exploreDreamSchema = dreamSchema.extend({
   author: dreamAuthorSchema,
   likedByMe: z.boolean(),
   summary: dreamWorldSummarySchema,
+  /** True only for the three built-in maps pinned to the Explore Featured row. */
+  featured: z.boolean(),
 });
 
 export const dreamWorldDetailSchema = z.object({
